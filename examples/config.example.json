@@ -1,0 +1,50 @@
+{
+  "jitter_min": 15,
+  "low_water": 4,
+  "browser_cmd": ["ego-browser", "nodejs"],
+  "notify_cmd": ["echo"],
+  "needs_human_keywords": ["登录", "扫码", "短信", "验证码", "身份验证", "滑块", "人机验证", "风险", "风控", "受限"],
+  "accounts": {
+    "douyin-main": {
+      "platform": "douyin",
+      "profile": "Profile 1",
+      "slots": ["12:20", "19:10"],
+      "weekend_extra": "16:00",
+      "extra_weekdays": [5, 6],
+      "priority_tags": ["AI创作", "萌宠日常"],
+      "max_desc_len": 40
+    },
+    "kuaishou-main": {
+      "platform": "kuaishou",
+      "profile": "Profile 1",
+      "slots": ["12:30", "19:30"],
+      "weekend_extra": "16:30",
+      "extra_weekdays": [5, 6]
+    },
+    "xiaohongshu-main": {
+      "platform": "xiaohongshu",
+      "profile": "Profile 2",
+      "expect_account": "YOUR_RED_ID",
+      "slots": ["12:30", "20:30"],
+      "weekend_extra": "16:30",
+      "extra_weekdays": [5, 6]
+    },
+    "bilibili-main": {
+      "platform": "bilibili",
+      "profile": "Profile 1",
+      "bili_zone": "动物",
+      "ai_note": "AI 工具制作，画面含 AI 生成内容",
+      "slots": ["18:30", "21:30"],
+      "weekend_extra": "15:00",
+      "extra_weekdays": [5, 6]
+    },
+    "channels-main": {
+      "platform": "shipinhao",
+      "profile": "Profile 2",
+      "mode": "schedule",
+      "slots": ["12:30", "19:00"],
+      "weekend_extra": "16:30",
+      "extra_weekdays": [4, 5, 6]
+    }
+  }
+}

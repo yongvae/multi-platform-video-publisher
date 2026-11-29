@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.log
+*.lock
+*.tmp
+config.json
+pool.json
+pool/
+logs/
+.env
