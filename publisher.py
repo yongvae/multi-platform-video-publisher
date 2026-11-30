@@ -8,6 +8,7 @@ and low-stock alerts.
 
 Commands:
   publisher.py init                                   Create config.json template
+  publisher.py check                                  Check config, browser bridge and profiles
   publisher.py add <video> --title T [options]        Add a rendered video to pool & kick runners
   publisher.py list                                   Show pending items & low-stock status
   publisher.py status [--json]                        Show per-account queue summary
@@ -466,10 +467,55 @@ def cmd_run(acc: str) -> None:
             return
 
 
+def cmd_check() -> int:
+    """Check config and the browser bridge without opening any creator page."""
+    problems: list[str] = []
+    try:
+        cfg = load_cfg()
+    except Exception as exc:  # noqa: BLE001
+        print(f"config: FAIL ({exc}). Run `publisher.py init` first.")
+        return 1
+    accounts = cfg.get("accounts") or {}
+    if not accounts:
+        problems.append("no accounts configured")
+    for acc, ac in accounts.items():
+        if ac.get("platform") not in SUPPORTED_PLATFORMS:
+            problems.append(f"{acc}: unknown platform {ac.get('platform')!r}")
+        if not ac.get("slots") and ac.get("mode") != "schedule":
+            problems.append(f"{acc}: no slots")
+    print(f"config: {len(accounts)} account(s)" + ("" if not problems else " with problems"))
+    browser_cmd = cfg.get("browser_cmd") or ["ego-browser", "nodejs"]
+    if not shutil.which(browser_cmd[0]):
+        print(f"browser: FAIL ({browser_cmd[0]} not on PATH; install ego lite from https://lite.ego.app/ and finish onboarding)")
+        return 1
+    probe = 'const p = await profiles(); console.log("@@RESULT " + JSON.stringify({ok: true, profiles: p}));'
+    try:
+        r = subprocess.run(browser_cmd, input=probe, capture_output=True, text=True, timeout=120)
+    except Exception as exc:  # noqa: BLE001
+        print(f"browser: FAIL ({exc})")
+        return 1
+    line = next((l for l in (r.stdout + r.stderr).splitlines() if l.startswith("@@RESULT ")), None)
+    if not line:
+        print(f"browser: FAIL (no response) {(r.stdout + r.stderr).strip()[-300:]}")
+        return 1
+    profs = json.loads(line[9:]).get("profiles") or []
+    ids = {p.get("id") for p in profs} | {p.get("name") for p in profs}
+    print("browser: ok, profiles: " + ", ".join(f"{p.get('id')} ({p.get('name')})" for p in profs))
+    for acc, ac in accounts.items():
+        prof = ac.get("profile")
+        if prof and prof not in ids:
+            problems.append(f"{acc}: profile {prof!r} not found in the browser")
+    for msg in problems:
+        print(f"  - {msg}")
+    print("next: log into each creator center in its profile, then `add ... --no-kick` and `dry <account> <item_id>`." if not problems else "fix the problems above, then run `check` again.")
+    return 1 if problems else 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Multi-platform short-video publisher")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
+    sub.add_parser("check")
     sub.add_parser("list")
     st = sub.add_parser("status")
     st.add_argument("--json", action="store_true")
@@ -505,6 +551,8 @@ def main() -> None:
     x = ap.parse_args()
     if x.cmd == "init":
         cmd_init()
+    elif x.cmd == "check":
+        sys.exit(cmd_check())
     elif x.cmd == "add":
         cmd_add(x)
     elif x.cmd == "list":

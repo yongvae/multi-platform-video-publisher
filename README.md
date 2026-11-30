@@ -2,7 +2,7 @@
 
 A small publishing queue for short videos on Douyin, Kuaishou, Xiaohongshu, Bilibili and WeChat Channels (视频号), driven through a logged-in browser.
 
-[中文](./README.zh-CN.md)
+[中文](./README.zh-CN.md) · Agent skill: [`SKILL.md`](./SKILL.md)
 
 ## What it does
 
@@ -16,11 +16,13 @@ Python standard library only.
 
 ## Quick start
 
-Needs Python 3.10+ and a browser CLI that runs Playwright-style scripts against logged-in profiles (`browser_cmd`, default `["ego-browser", "nodejs"]`).
+Needs Python 3.10+ and a browser that agents can drive with logged-in profiles. The default is ego lite (https://lite.ego.app/, macOS and Windows): install it and finish onboarding so `ego-browser` is on PATH. Any CLI that runs Playwright-style scripts with the same calls works; set `browser_cmd`.
 
 ```bash
 ./publisher.py init                      # writes ~/.multi-platform-publisher/config.json
 # edit accounts, profiles and slots (see examples/config.example.json)
+./publisher.py check                     # config, browser and profiles; opens no creator page
+# log into each creator center once in its profile
 
 ./publisher.py add /abs/video.mp4 --title "Title" --desc "Caption" --tags "a,b,c"
 ./publisher.py dry douyin-main <item_id> # fill every field, don't click publish

@@ -111,5 +111,13 @@ class PublisherEngineTests(unittest.TestCase):
         self.assertEqual(wx_args["tags"], ["x", "y"])
         self.assertEqual(wx_args["at"], "2026-11-29 19:00")
 
+    def test_check_fails_cleanly_without_browser(self):
+        publisher.cmd_init()
+        cfg = publisher.load_cfg()
+        cfg["browser_cmd"] = ["definitely-not-a-browser-cli", "nodejs"]
+        path = next(v for k, v in publisher.paths().items() if str(v).endswith("config.json"))
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        self.assertEqual(publisher.cmd_check(), 1)
+
 if __name__ == "__main__":
     unittest.main()

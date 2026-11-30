@@ -2,7 +2,7 @@
 
 一个简单的短视频发布队列：通过已登录的浏览器，把成片发到抖音、快手、小红书、B 站和微信视频号。
 
-[English](./README.md)
+[English](./README.md) · Agent Skill：[`SKILL.md`](./SKILL.md)
 
 ## 能做什么
 
@@ -16,11 +16,13 @@
 
 ## 快速开始
 
-需要 Python 3.10+，以及一个能对已登录 profile 执行 Playwright 风格脚本的浏览器 CLI（`browser_cmd`，默认 `["ego-browser", "nodejs"]`）。
+需要 Python 3.10+，以及一个能让 Agent 操作已登录 profile 的浏览器。默认用 ego lite（https://lite.ego.app/ ，支持 macOS 和 Windows）：安装后完成引导，`ego-browser` 命令就在 PATH 里了。其他能执行同样 Playwright 风格脚本的 CLI 也可以，改 `browser_cmd` 即可。
 
 ```bash
 ./publisher.py init                      # 生成 ~/.multi-platform-publisher/config.json
 # 改账号、profile 和时段（参考 examples/config.example.json）
+./publisher.py check                     # 检查配置、浏览器和 profile，不打开任何创作者后台
+# 在每个 profile 里登录一次对应平台的创作者中心
 
 ./publisher.py add /abs/video.mp4 --title "标题" --desc "文案" --tags "a,b,c"
 ./publisher.py dry douyin-main <条目id>  # 只填表，不点发布
